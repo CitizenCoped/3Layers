@@ -17,3 +17,7 @@ Open `index.html` in a browser. Fill out the Spec, Verifier, and Environment che
 - copy the generated prompt
 
 The page currently stores data in browser local storage. The Neon Postgres schema and API route notes in the page describe how to connect persistent database storage through a backend API later.
+
+## Live demo
+
+https://3-layer.vercel.app
