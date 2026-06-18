@@ -1,0 +1,1053 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AI Project Operating System | 3-Layer Project Planner</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #090b10;
+        --bg-soft: #111827;
+        --card: rgba(17, 24, 39, 0.78);
+        --card-strong: rgba(30, 41, 59, 0.92);
+        --line: rgba(148, 163, 184, 0.24);
+        --text: #eef2ff;
+        --muted: #a7b0c3;
+        --accent: #6ee7b7;
+        --accent-2: #93c5fd;
+        --accent-3: #c4b5fd;
+        --danger: #fca5a5;
+        --shadow: 0 24px 80px rgba(0, 0, 0, 0.42);
+        --radius: 26px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(circle at top left, rgba(110, 231, 183, 0.2), transparent 34rem),
+          radial-gradient(circle at 80% 10%, rgba(147, 197, 253, 0.16), transparent 36rem),
+          linear-gradient(135deg, #07080d 0%, #0d1321 45%, #111827 100%);
+        color: var(--text);
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+        line-height: 1.6;
+      }
+
+      button,
+      input,
+      textarea {
+        font: inherit;
+      }
+
+      button {
+        border: 0;
+      }
+
+      .page {
+        width: min(1180px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 40px 0 64px;
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1.08fr) minmax(280px, 0.72fr);
+        gap: 28px;
+        align-items: stretch;
+        margin-bottom: 28px;
+      }
+
+      .hero-panel,
+      .quick-panel,
+      .layer-card,
+      .form-panel,
+      .prompt-panel,
+      .notes-panel {
+        border: 1px solid var(--line);
+        background: var(--card);
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(22px);
+      }
+
+      .hero-panel {
+        border-radius: calc(var(--radius) + 8px);
+        padding: clamp(28px, 6vw, 62px);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .hero-panel::after {
+        content: "";
+        position: absolute;
+        inset: auto -12% -36% 36%;
+        height: 260px;
+        background: radial-gradient(circle, rgba(196, 181, 253, 0.22), transparent 68%);
+        pointer-events: none;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0 0 18px;
+        padding: 7px 12px;
+        border: 1px solid rgba(110, 231, 183, 0.35);
+        border-radius: 999px;
+        color: var(--accent);
+        background: rgba(16, 185, 129, 0.08);
+        font-size: 0.78rem;
+        font-weight: 800;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin-top: 0;
+      }
+
+      h1 {
+        max-width: 760px;
+        margin-bottom: 16px;
+        font-size: clamp(2.4rem, 7vw, 5.8rem);
+        line-height: 0.93;
+        letter-spacing: -0.07em;
+      }
+
+      .hero-subtitle {
+        max-width: 720px;
+        color: var(--muted);
+        font-size: clamp(1rem, 2vw, 1.22rem);
+      }
+
+      .hero-actions,
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .hero-actions {
+        margin-top: 30px;
+      }
+
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 11px 16px;
+        border-radius: 999px;
+        color: #061018;
+        background: linear-gradient(135deg, var(--accent), var(--accent-2));
+        cursor: pointer;
+        font-weight: 800;
+        text-decoration: none;
+        transition:
+          transform 160ms ease,
+          box-shadow 160ms ease,
+          background 160ms ease;
+      }
+
+      .button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 14px 35px rgba(110, 231, 183, 0.22);
+      }
+
+      .button.secondary {
+        color: var(--text);
+        background: rgba(148, 163, 184, 0.14);
+        border: 1px solid var(--line);
+      }
+
+      .button.danger {
+        color: #2a0808;
+        background: linear-gradient(135deg, #fca5a5, #fdba74);
+      }
+
+      .quick-panel {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 20px;
+        border-radius: calc(var(--radius) + 8px);
+        padding: 26px;
+      }
+
+      .quick-panel h2 {
+        margin-bottom: 10px;
+        font-size: 1.25rem;
+      }
+
+      .quick-list {
+        display: grid;
+        gap: 12px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .quick-list li {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        color: var(--muted);
+      }
+
+      .check-dot {
+        display: inline-grid;
+        flex: 0 0 auto;
+        width: 24px;
+        height: 24px;
+        place-items: center;
+        border-radius: 50%;
+        color: #061018;
+        background: var(--accent);
+        font-size: 0.82rem;
+        font-weight: 900;
+      }
+
+      .section-heading {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: end;
+        justify-content: space-between;
+        margin: 34px 0 16px;
+      }
+
+      .section-heading h2 {
+        margin-bottom: 0;
+        font-size: clamp(1.65rem, 3vw, 2.4rem);
+        letter-spacing: -0.04em;
+      }
+
+      .section-heading p {
+        max-width: 640px;
+        margin-bottom: 0;
+        color: var(--muted);
+      }
+
+      .layers {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+      }
+
+      .layer-card {
+        position: relative;
+        border-radius: var(--radius);
+        overflow: hidden;
+      }
+
+      .layer-button {
+        width: 100%;
+        min-height: 310px;
+        padding: 26px;
+        color: inherit;
+        background: transparent;
+        text-align: left;
+        cursor: pointer;
+      }
+
+      .layer-button:focus-visible,
+      .button:focus-visible,
+      textarea:focus-visible,
+      input:focus-visible {
+        outline: 3px solid rgba(147, 197, 253, 0.72);
+        outline-offset: 3px;
+      }
+
+      .layer-kicker {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        color: var(--muted);
+        font-size: 0.78rem;
+        font-weight: 900;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .layer-number {
+        display: inline-grid;
+        width: 42px;
+        height: 42px;
+        place-items: center;
+        border-radius: 16px;
+        color: #061018;
+        background: var(--accent);
+        letter-spacing: 0;
+      }
+
+      .layer-card:nth-child(2) .layer-number {
+        background: var(--accent-2);
+      }
+
+      .layer-card:nth-child(3) .layer-number {
+        background: var(--accent-3);
+      }
+
+      .layer-button h3 {
+        margin: 36px 0 12px;
+        font-size: clamp(2rem, 4vw, 3.5rem);
+        line-height: 0.9;
+        letter-spacing: -0.06em;
+      }
+
+      .layer-button p {
+        margin-bottom: 18px;
+        color: var(--muted);
+      }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .chip {
+        display: inline-flex;
+        padding: 6px 10px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        color: #dbeafe;
+        background: rgba(148, 163, 184, 0.1);
+        font-size: 0.78rem;
+        font-weight: 700;
+      }
+
+      .layer-details {
+        display: grid;
+        grid-template-rows: 0fr;
+        border-top: 1px solid transparent;
+        transition:
+          grid-template-rows 220ms ease,
+          border-color 220ms ease;
+      }
+
+      .layer-card.is-open .layer-details {
+        grid-template-rows: 1fr;
+        border-color: var(--line);
+      }
+
+      .layer-details-inner {
+        min-height: 0;
+        overflow: hidden;
+      }
+
+      .layer-details-content {
+        padding: 0 26px 26px;
+      }
+
+      .layer-details-content ul {
+        margin: 0;
+        padding-left: 20px;
+        color: var(--muted);
+      }
+
+      .planner-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 0.95fr) minmax(320px, 0.75fr);
+        gap: 22px;
+        align-items: start;
+      }
+
+      .form-panel,
+      .prompt-panel,
+      .notes-panel {
+        border-radius: var(--radius);
+        padding: 24px;
+      }
+
+      .fieldsets {
+        display: grid;
+        gap: 22px;
+      }
+
+      fieldset {
+        display: grid;
+        gap: 14px;
+        margin: 0;
+        padding: 0 0 22px;
+        border: 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      fieldset:last-child {
+        padding-bottom: 0;
+        border-bottom: 0;
+      }
+
+      legend {
+        margin-bottom: 8px;
+        color: var(--accent);
+        font-size: 0.84rem;
+        font-weight: 900;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .field {
+        display: grid;
+        gap: 7px;
+      }
+
+      label {
+        color: #dbe4f4;
+        font-weight: 800;
+      }
+
+      input,
+      textarea {
+        width: 100%;
+        border: 1px solid rgba(148, 163, 184, 0.26);
+        border-radius: 16px;
+        color: var(--text);
+        background: rgba(2, 6, 23, 0.54);
+      }
+
+      input {
+        min-height: 46px;
+        padding: 0 14px;
+      }
+
+      textarea {
+        min-height: 104px;
+        padding: 13px 14px;
+        resize: vertical;
+      }
+
+      .toolbar {
+        margin-top: 18px;
+      }
+
+      .status {
+        min-height: 24px;
+        margin: 14px 0 0;
+        color: var(--accent);
+        font-weight: 700;
+      }
+
+      .prompt-panel {
+        position: sticky;
+        top: 18px;
+      }
+
+      .prompt-panel h2,
+      .notes-panel h2 {
+        margin-bottom: 10px;
+        letter-spacing: -0.03em;
+      }
+
+      .generated-prompt {
+        min-height: 420px;
+        margin: 18px 0;
+        padding: 18px;
+        border: 1px solid rgba(148, 163, 184, 0.24);
+        border-radius: 18px;
+        color: #dbeafe;
+        background: rgba(2, 6, 23, 0.68);
+        overflow: auto;
+        white-space: pre-wrap;
+      }
+
+      .empty-prompt {
+        color: var(--muted);
+      }
+
+      .notes-panel {
+        margin-top: 22px;
+      }
+
+      .notes-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 18px;
+        margin-top: 16px;
+      }
+
+      pre {
+        overflow-x: auto;
+        margin: 0;
+        padding: 18px;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        color: #c7d2fe;
+        background: rgba(2, 6, 23, 0.7);
+      }
+
+      code {
+        font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+        font-size: 0.88rem;
+      }
+
+      .readiness-list {
+        display: grid;
+        gap: 10px;
+        margin: 16px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .readiness-list li {
+        display: flex;
+        gap: 10px;
+        color: var(--muted);
+      }
+
+      footer {
+        margin-top: 32px;
+        color: var(--muted);
+        text-align: center;
+      }
+
+      @media (max-width: 960px) {
+        .hero,
+        .planner-grid,
+        .notes-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .layers {
+          grid-template-columns: 1fr;
+        }
+
+        .prompt-panel {
+          position: static;
+        }
+      }
+
+      @media (max-width: 560px) {
+        .page {
+          width: min(100% - 22px, 1180px);
+          padding-top: 18px;
+        }
+
+        .hero-panel,
+        .quick-panel,
+        .form-panel,
+        .prompt-panel,
+        .notes-panel {
+          padding: 20px;
+        }
+
+        .layer-button {
+          min-height: 260px;
+          padding: 20px;
+        }
+
+        .layer-details-content {
+          padding: 0 20px 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <section class="hero" aria-labelledby="page-title">
+        <div class="hero-panel">
+          <p class="eyebrow">AI Project Operating System</p>
+          <h1 id="page-title">Karpathy 3-Layer Project Planner</h1>
+          <p class="hero-subtitle">
+            Use the Spec, Verifier, and Environment layers to turn vague AI prompting
+            into a repeatable project system. Click each layer to expand examples,
+            complete the framework, and generate a project-ready AI prompt.
+          </p>
+          <div class="hero-actions" aria-label="Primary actions">
+            <a class="button" href="#checklist">Complete the framework</a>
+            <a class="button secondary" href="#generated-prompt">View generated prompt</a>
+          </div>
+        </div>
+
+        <aside class="quick-panel" aria-labelledby="quick-title">
+          <div>
+            <h2 id="quick-title">Save Readiness Checklist</h2>
+            <p>
+              A strong plan makes the AI agent's job concrete before the work starts.
+            </p>
+          </div>
+          <ul class="quick-list">
+            <li><span class="check-dot">1</span><span>Every Spec field has enough detail for an AI agent to start work.</span></li>
+            <li><span class="check-dot">2</span><span>The Verifier includes concrete tests, not just subjective review.</span></li>
+            <li><span class="check-dot">3</span><span>The Environment defines tools, storage, guardrails, and instructions.</span></li>
+          </ul>
+        </aside>
+      </section>
+
+      <section aria-labelledby="infographic-title">
+        <div class="section-heading">
+          <div>
+            <h2 id="infographic-title">Interactive Infographic: The 3 Layers</h2>
+            <p>Click a layer to open a concise implementation guide with examples.</p>
+          </div>
+        </div>
+
+        <div class="layers">
+          <article class="layer-card is-open">
+            <button class="layer-button" type="button" aria-expanded="true" aria-controls="spec-details">
+              <div class="layer-kicker"><span>Layer 1</span><span class="layer-number">1</span></div>
+              <h3>SPEC</h3>
+              <p>Define exactly what should be built, why it matters, and what success looks like.</p>
+              <div class="chips" aria-label="Spec topics">
+                <span class="chip">Goal</span>
+                <span class="chip">Context</span>
+                <span class="chip">Audience</span>
+                <span class="chip">Inputs</span>
+                <span class="chip">Deliverables</span>
+                <span class="chip">Constraints</span>
+                <span class="chip">Success Criteria</span>
+              </div>
+            </button>
+            <div class="layer-details" id="spec-details">
+              <div class="layer-details-inner">
+                <div class="layer-details-content">
+                  <p>
+                    The Spec converts a vague request into a precise operating brief:
+                    goal, audience, context, deliverables, constraints, inputs, and
+                    acceptance criteria.
+                  </p>
+                  <ul>
+                    <li>State the outcome in observable terms.</li>
+                    <li>List the source materials the AI may use.</li>
+                    <li>Define what "done" means before generation begins.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="layer-card">
+            <button class="layer-button" type="button" aria-expanded="false" aria-controls="verifier-details">
+              <div class="layer-kicker"><span>Layer 2</span><span class="layer-number">2</span></div>
+              <h3>VERIFIER</h3>
+              <p>Check whether the output is correct, useful, and aligned with the Spec.</p>
+              <div class="chips" aria-label="Verifier topics">
+                <span class="chip">Rubric</span>
+                <span class="chip">Tests</span>
+                <span class="chip">Evidence</span>
+                <span class="chip">Critic Review</span>
+                <span class="chip">Edge Cases</span>
+                <span class="chip">Revision Loop</span>
+              </div>
+            </button>
+            <div class="layer-details" id="verifier-details">
+              <div class="layer-details-inner">
+                <div class="layer-details-content">
+                  <p>
+                    The Verifier prevents polished but wrong AI work by defining tests,
+                    review criteria, evidence sources, and revision loops before work begins.
+                  </p>
+                  <ul>
+                    <li>Use a rubric with concrete pass/fail signals.</li>
+                    <li>Describe the tests, checks, or reviews that prove quality.</li>
+                    <li>Capture known risks and force a revision loop when checks fail.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="layer-card">
+            <button class="layer-button" type="button" aria-expanded="false" aria-controls="environment-details">
+              <div class="layer-kicker"><span>Layer 3</span><span class="layer-number">3</span></div>
+              <h3>ENVIRONMENT</h3>
+              <p>Create the workspace, memory, tools, and guardrails that let AI keep doing good work.</p>
+              <div class="chips" aria-label="Environment topics">
+                <span class="chip">Project Instructions</span>
+                <span class="chip">Knowledge Base</span>
+                <span class="chip">Tools</span>
+                <span class="chip">Database</span>
+                <span class="chip">Guardrails</span>
+                <span class="chip">Logs</span>
+              </div>
+            </button>
+            <div class="layer-details" id="environment-details">
+              <div class="layer-details-inner">
+                <div class="layer-details-content">
+                  <p>
+                    The Environment includes project instructions, source organization,
+                    reusable workflows, storage, database integration, and safe operating rules.
+                  </p>
+                  <ul>
+                    <li>Point the agent at the right files, tools, and memory.</li>
+                    <li>Define how progress is saved, loaded, and audited.</li>
+                    <li>Keep private credentials server-side behind backend APIs.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="checklist" aria-labelledby="checklist-title">
+        <div class="section-heading">
+          <div>
+            <h2 id="checklist-title">Checklist Framework</h2>
+            <p>Paste or write the information that completes each part of the 3-layer plan.</p>
+          </div>
+        </div>
+
+        <div class="planner-grid">
+          <form class="form-panel" id="planner-form">
+            <div class="fieldsets">
+              <fieldset>
+                <legend>Layer 1: Spec</legend>
+                <div class="field">
+                  <label for="projectName">Project name</label>
+                  <input id="projectName" name="projectName" autocomplete="off" placeholder="Example: AI sales-call insight dashboard">
+                </div>
+                <div class="field">
+                  <label for="primaryGoal">Primary goal</label>
+                  <textarea id="primaryGoal" name="primaryGoal" placeholder="What should be built and why does it matter?"></textarea>
+                </div>
+                <div class="field">
+                  <label for="audience">Audience / end users</label>
+                  <textarea id="audience" name="audience" placeholder="Who will use the output, and what do they need from it?"></textarea>
+                </div>
+                <div class="field">
+                  <label for="context">Context and background</label>
+                  <textarea id="context" name="context" placeholder="Important background, existing systems, assumptions, or prior decisions."></textarea>
+                </div>
+                <div class="field">
+                  <label for="inputs">Inputs / source materials</label>
+                  <textarea id="inputs" name="inputs" placeholder="Documents, URLs, code, data, examples, or constraints the AI should reference."></textarea>
+                </div>
+                <div class="field">
+                  <label for="deliverables">Deliverables</label>
+                  <textarea id="deliverables" name="deliverables" placeholder="Files, features, artifacts, analysis, or decisions to produce."></textarea>
+                </div>
+                <div class="field">
+                  <label for="constraints">Constraints</label>
+                  <textarea id="constraints" name="constraints" placeholder="Technical, brand, security, accessibility, timeline, or scope limits."></textarea>
+                </div>
+                <div class="field">
+                  <label for="successCriteria">Success criteria</label>
+                  <textarea id="successCriteria" name="successCriteria" placeholder="Observable acceptance criteria that define done."></textarea>
+                </div>
+              </fieldset>
+
+              <fieldset>
+                <legend>Layer 2: Verifier</legend>
+                <div class="field">
+                  <label for="rubric">Evaluation rubric</label>
+                  <textarea id="rubric" name="rubric" placeholder="What dimensions will determine quality?"></textarea>
+                </div>
+                <div class="field">
+                  <label for="tests">Tests and checks</label>
+                  <textarea id="tests" name="tests" placeholder="Automated tests, manual checks, linting, screenshots, citations, or review steps."></textarea>
+                </div>
+                <div class="field">
+                  <label for="evidence">Evidence sources</label>
+                  <textarea id="evidence" name="evidence" placeholder="Where should the AI verify claims or behavior?"></textarea>
+                </div>
+                <div class="field">
+                  <label for="edgeCases">Edge cases / risks</label>
+                  <textarea id="edgeCases" name="edgeCases" placeholder="Known failure modes, ambiguous cases, or things to avoid."></textarea>
+                </div>
+                <div class="field">
+                  <label for="revisionLoop">Revision loop</label>
+                  <textarea id="revisionLoop" name="revisionLoop" placeholder="What should happen if checks fail or the output is incomplete?"></textarea>
+                </div>
+              </fieldset>
+
+              <fieldset>
+                <legend>Layer 3: Environment</legend>
+                <div class="field">
+                  <label for="instructions">Project instructions</label>
+                  <textarea id="instructions" name="instructions" placeholder="Operating rules, coding standards, communication expectations, or project-specific guidance."></textarea>
+                </div>
+                <div class="field">
+                  <label for="knowledgeBase">Knowledge base structure</label>
+                  <textarea id="knowledgeBase" name="knowledgeBase" placeholder="Where should durable context live, and how should it be organized?"></textarea>
+                </div>
+                <div class="field">
+                  <label for="toolsStack">Tools and stack</label>
+                  <textarea id="toolsStack" name="toolsStack" placeholder="Frameworks, APIs, databases, test tools, deployment targets, or integrations."></textarea>
+                </div>
+                <div class="field">
+                  <label for="databasePlan">Database save plan</label>
+                  <textarea id="databasePlan" name="databasePlan" placeholder="Local storage today, backend API tomorrow, Neon table schema, data retention, or sync rules."></textarea>
+                </div>
+                <div class="field">
+                  <label for="guardrails">Guardrails</label>
+                  <textarea id="guardrails" name="guardrails" placeholder="Privacy, credential handling, review boundaries, rollback rules, or safety checks."></textarea>
+                </div>
+              </fieldset>
+            </div>
+
+            <div class="toolbar" aria-label="Planner actions">
+              <button class="button" type="button" id="saveButton">Save Progress</button>
+              <button class="button secondary" type="button" id="loadButton">Load Saved</button>
+              <button class="button secondary" type="button" id="generateButton">Generate AI Project Prompt</button>
+              <button class="button danger" type="reset" id="clearButton">Clear</button>
+            </div>
+            <p class="status" id="status" role="status" aria-live="polite"></p>
+          </form>
+
+          <aside class="prompt-panel" aria-labelledby="prompt-title">
+            <h2 id="prompt-title">Generated AI Project Prompt</h2>
+            <p>Click "Generate AI Project Prompt" after completing the checklist.</p>
+            <div class="generated-prompt empty-prompt" id="generated-prompt" tabindex="0">
+              Your generated project-ready AI prompt will appear here.
+            </div>
+            <button class="button" type="button" id="copyButton">Copy Prompt</button>
+          </aside>
+        </div>
+      </section>
+
+      <section class="notes-panel" aria-labelledby="neon-title">
+        <h2 id="neon-title">Neon Database Integration Notes</h2>
+        <p>
+          This page saves locally in your browser now. For Neon Postgres, connect it
+          through a backend API so your database URL and credentials stay private.
+        </p>
+
+        <div class="notes-grid">
+          <div>
+            <h3>Suggested table</h3>
+            <pre><code>CREATE TABLE ai_layer_plans (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  project_name TEXT NOT NULL,
+  plan JSONB NOT NULL,
+  generated_prompt TEXT,
+  created_at TIMESTAMPTZ DEFAULT now(),
+  updated_at TIMESTAMPTZ DEFAULT now()
+);</code></pre>
+          </div>
+
+          <div>
+            <h3>Suggested API routes</h3>
+            <pre><code>POST /api/plans     -> save a plan to Neon
+GET /api/plans/:id  -> load a saved plan
+PUT /api/plans/:id  -> update a plan
+GET /api/plans      -> list saved plans</code></pre>
+          </div>
+        </div>
+
+        <h3>Save Readiness Checklist</h3>
+        <ul class="readiness-list">
+          <li><span class="check-dot">✓</span><span>Every Spec field has enough detail for an AI agent to start work.</span></li>
+          <li><span class="check-dot">✓</span><span>The Verifier includes concrete tests, not just subjective review.</span></li>
+          <li><span class="check-dot">✓</span><span>The Environment defines tools, database storage, guardrails, and project instructions.</span></li>
+          <li><span class="check-dot">✓</span><span>Private credentials will only be stored server-side.</span></li>
+          <li><span class="check-dot">✓</span><span>The generated prompt is ready to paste into a new AI project.</span></li>
+        </ul>
+      </section>
+
+      <footer>
+        <p>3Layers turns AI prompting into a repeatable project operating system.</p>
+      </footer>
+    </main>
+
+    <script>
+      const storageKey = "three-layer-project-planner";
+      const form = document.querySelector("#planner-form");
+      const statusEl = document.querySelector("#status");
+      const promptEl = document.querySelector("#generated-prompt");
+      const layerCards = document.querySelectorAll(".layer-card");
+
+      const fields = [
+        ["projectName", "Project name"],
+        ["primaryGoal", "Primary goal"],
+        ["audience", "Audience / end users"],
+        ["context", "Context and background"],
+        ["inputs", "Inputs / source materials"],
+        ["deliverables", "Deliverables"],
+        ["constraints", "Constraints"],
+        ["successCriteria", "Success criteria"],
+        ["rubric", "Evaluation rubric"],
+        ["tests", "Tests and checks"],
+        ["evidence", "Evidence sources"],
+        ["edgeCases", "Edge cases / risks"],
+        ["revisionLoop", "Revision loop"],
+        ["instructions", "Project instructions"],
+        ["knowledgeBase", "Knowledge base structure"],
+        ["toolsStack", "Tools and stack"],
+        ["databasePlan", "Database save plan"],
+        ["guardrails", "Guardrails"]
+      ];
+
+      const sections = [
+        {
+          title: "Layer 1: Spec",
+          ids: [
+            "projectName",
+            "primaryGoal",
+            "audience",
+            "context",
+            "inputs",
+            "deliverables",
+            "constraints",
+            "successCriteria"
+          ]
+        },
+        {
+          title: "Layer 2: Verifier",
+          ids: ["rubric", "tests", "evidence", "edgeCases", "revisionLoop"]
+        },
+        {
+          title: "Layer 3: Environment",
+          ids: ["instructions", "knowledgeBase", "toolsStack", "databasePlan", "guardrails"]
+        }
+      ];
+
+      function setStatus(message) {
+        statusEl.textContent = message;
+        window.clearTimeout(setStatus.timeout);
+        setStatus.timeout = window.setTimeout(() => {
+          statusEl.textContent = "";
+        }, 3200);
+      }
+
+      function getPlan() {
+        return Object.fromEntries(
+          fields.map(([id]) => [id, document.querySelector(`#${id}`).value.trim()])
+        );
+      }
+
+      function setPlan(plan) {
+        fields.forEach(([id]) => {
+          document.querySelector(`#${id}`).value = plan[id] || "";
+        });
+      }
+
+      function labelFor(id) {
+        return fields.find(([fieldId]) => fieldId === id)?.[1] || id;
+      }
+
+      function formatValue(value) {
+        return value || "[Add details before starting work]";
+      }
+
+      function buildPrompt(plan) {
+        const title = plan.projectName || "Untitled AI Project";
+        const lines = [
+          `AI PROJECT OPERATING SYSTEM: ${title}`,
+          "",
+          "Use this 3-layer plan as the operating brief for the project. Follow the Spec, verify against the Verifier, and work inside the Environment constraints.",
+          ""
+        ];
+
+        sections.forEach((section) => {
+          lines.push(`## ${section.title}`);
+          section.ids.forEach((id) => {
+            lines.push(`### ${labelFor(id)}`);
+            lines.push(formatValue(plan[id]));
+            lines.push("");
+          });
+        });
+
+        lines.push("## Agent Operating Instructions");
+        lines.push("- Start by restating the goal, constraints, and acceptance criteria in your own words.");
+        lines.push("- Use the listed inputs and evidence sources before making assumptions.");
+        lines.push("- Complete the deliverables, then run the tests and checks from the Verifier layer.");
+        lines.push("- If any check fails, enter the revision loop and explain what changed.");
+        lines.push("- Never expose private credentials; keep database URLs and secrets server-side.");
+
+        return lines.join("\n");
+      }
+
+      function generatePrompt() {
+        const prompt = buildPrompt(getPlan());
+        promptEl.textContent = prompt;
+        promptEl.classList.remove("empty-prompt");
+        return prompt;
+      }
+
+      function saveProgress() {
+        const plan = getPlan();
+        const generatedPrompt = promptEl.classList.contains("empty-prompt")
+          ? ""
+          : promptEl.textContent;
+
+        localStorage.setItem(
+          storageKey,
+          JSON.stringify({
+            plan,
+            generatedPrompt,
+            updatedAt: new Date().toISOString()
+          })
+        );
+
+        setStatus("Progress saved locally in this browser.");
+      }
+
+      function loadProgress() {
+        const saved = localStorage.getItem(storageKey);
+
+        if (!saved) {
+          setStatus("No saved planner found in this browser.");
+          return;
+        }
+
+        try {
+          const parsed = JSON.parse(saved);
+          setPlan(parsed.plan || {});
+
+          if (parsed.generatedPrompt) {
+            promptEl.textContent = parsed.generatedPrompt;
+            promptEl.classList.remove("empty-prompt");
+          }
+
+          setStatus("Saved planner loaded.");
+        } catch (error) {
+          setStatus("Saved planner could not be loaded.");
+        }
+      }
+
+      layerCards.forEach((card) => {
+        const button = card.querySelector(".layer-button");
+        button.addEventListener("click", () => {
+          const isOpen = card.classList.toggle("is-open");
+          button.setAttribute("aria-expanded", String(isOpen));
+        });
+      });
+
+      document.querySelector("#saveButton").addEventListener("click", saveProgress);
+      document.querySelector("#loadButton").addEventListener("click", loadProgress);
+      document.querySelector("#generateButton").addEventListener("click", () => {
+        generatePrompt();
+        setStatus("Project-ready AI prompt generated.");
+      });
+
+      document.querySelector("#copyButton").addEventListener("click", async () => {
+        const prompt = promptEl.classList.contains("empty-prompt")
+          ? generatePrompt()
+          : promptEl.textContent;
+
+        try {
+          await navigator.clipboard.writeText(prompt);
+          setStatus("Prompt copied to clipboard.");
+        } catch (error) {
+          setStatus("Copy failed. Select the prompt text and copy manually.");
+        }
+      });
+
+      form.addEventListener("reset", () => {
+        window.setTimeout(() => {
+          promptEl.textContent = "Your generated project-ready AI prompt will appear here.";
+          promptEl.classList.add("empty-prompt");
+          localStorage.removeItem(storageKey);
+          setStatus("Planner cleared.");
+        }, 0);
+      });
+    </script>
+  </body>
+</html>
